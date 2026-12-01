@@ -1,7 +1,7 @@
 import 'package:estate_management/constants/constant.dart';
 import 'package:estate_management/models/customers_model.dart';
 import 'package:estate_management/service/property_storage.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CustomerDetailPage extends StatefulWidget {
   final CustomerModel customer;

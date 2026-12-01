@@ -5,7 +5,7 @@ import 'package:estate_management/models/property_model.dart';
 import 'package:estate_management/service/property_storage.dart';
 import 'package:estate_management/ui/files/add_files_page.dart';
 import 'package:estate_management/ui/files/property_details_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PropertyItem {
   final String id;

@@ -4,7 +4,7 @@ import 'package:estate_management/constants/constant.dart';
 import 'package:estate_management/models/property_model.dart';
 import 'package:estate_management/service/property_storage.dart';
 import 'package:estate_management/ui/files/add_files_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PropertyDetailsPage extends StatefulWidget {
   final PropertyModel property;

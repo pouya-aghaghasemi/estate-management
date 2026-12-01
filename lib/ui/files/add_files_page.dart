@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:estate_management/constants/constant.dart';
 import 'package:estate_management/models/property_model.dart';
 import 'package:estate_management/service/property_storage.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 class AddPropertyPage extends StatefulWidget {
@@ -589,7 +589,7 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
     required ValueChanged<String?> onChanged,
   }) {
     return DropdownButtonFormField<String>(
-      value: value,
+      initialValue: value,
       dropdownColor: AppColors.appBar,
       style: const TextStyle(color: AppColors.textPrimary),
       decoration: _inputDecoration(label: label),

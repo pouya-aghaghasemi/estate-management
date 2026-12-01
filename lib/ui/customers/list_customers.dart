@@ -3,7 +3,7 @@ import 'package:estate_management/models/customers_model.dart';
 import 'package:estate_management/service/property_storage.dart';
 import 'package:estate_management/ui/customers/add_customers_page.dart';
 import 'package:estate_management/ui/customers/customer_detail_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CustomersPage extends StatefulWidget {
   const CustomersPage({super.key, this.onCustomerTap, this.onAddCustomer});
