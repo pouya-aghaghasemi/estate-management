@@ -30,12 +30,7 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
 
   final ImagePicker _imagePicker = ImagePicker();
 
-  final List<String> _propertyTypes = [
-    'آپارتمان',
-    'خانه ویلایی',
-    'زمین',
-    'مغازه',
-  ];
+  final List<String> _propertyTypes = ['آپارتمان', 'خانه ویلایی'];
 
   String _propertyType = 'آپارتمان';
 

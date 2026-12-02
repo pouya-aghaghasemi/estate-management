@@ -19,6 +19,7 @@ class PropertyItem {
   final String imageUrl;
   final String propertyType;
   final bool isActive;
+  final String rawPrice;
 
   const PropertyItem({
     required this.id,
@@ -32,6 +33,7 @@ class PropertyItem {
     this.imageUrl = '',
     this.propertyType = 'آپارتمان',
     this.isActive = true,
+    required this.rawPrice,
   });
 }
 
@@ -121,6 +123,7 @@ class _PropertiesPageState extends State<PropertiesPage> {
       bedrooms: bedrooms,
       floor: floor.isEmpty ? 'طبقه نامشخص' : 'طبقه $floor',
       price: _formatPrice(price),
+      rawPrice: price,
       code: property.id,
       propertyType: property.propertyType,
       imageUrl: property.imagePaths.isNotEmpty ? property.imagePaths.first : '',
@@ -169,36 +172,19 @@ class _PropertiesPageState extends State<PropertiesPage> {
   ///
   /// اگر قیمت قابل تشخیص نباشد، null برمی‌گرداند.
   int? _parsePriceToToman(String value) {
-    final normalized = _normalizeDigits(value).trim();
+    final normalized = _normalizeDigits(value.trim());
 
-    if (normalized.isEmpty || normalized.contains('قیمت ثبت نشده')) {
-      return null;
-    }
+    if (normalized.isEmpty) return null;
 
-    final lower = normalized.toLowerCase();
-
-    // قیمت‌هایی که به صورت «۲۵ میلیارد» یا «۲۵ میلیون» وارد شده‌اند.
-    if (lower.contains('میلیارد') || lower.contains('میلیون')) {
-      final match = RegExp(r'\d+(?:[.,]\d+)?').firstMatch(normalized);
-
-      if (match == null) return null;
-
-      final numberText = match.group(0)!.replaceAll(',', '.');
-      final number = double.tryParse(numberText);
-
-      if (number == null) return null;
-
-      final multiplier = lower.contains('میلیارد') ? 1000000000 : 1000000;
-
-      return (number * multiplier).round();
-    }
-
-    // جداکننده‌های هزارگان و متن‌هایی مثل «تومان» حذف می‌شوند.
     final digits = normalized.replaceAll(RegExp(r'[^0-9]'), '');
 
     if (digits.isEmpty) return null;
 
-    return int.tryParse(digits);
+    final price = int.tryParse(digits);
+
+    if (price == null || price <= 0) return null;
+
+    return price;
   }
 
   List<PropertyItem> get _filteredProperties {
@@ -215,13 +201,13 @@ class _PropertiesPageState extends State<PropertiesPage> {
           location.contains(query) ||
           code.contains(query);
 
+      final propertyType = property.propertyType.trim();
+
       final matchesFilter = switch (_selectedFilter) {
         '۲ خوابه' => property.bedrooms == 2,
         '۳ خوابه' => property.bedrooms == 3,
         '۴ خوابه' => property.bedrooms == 4,
-        'ویلایی' =>
-          property.propertyType.contains('ویلایی') ||
-              property.title.contains('ویلایی'),
+        'ویلایی' => propertyType.contains('ویلایی'),
         _ => true,
       };
 
@@ -242,7 +228,7 @@ class _PropertiesPageState extends State<PropertiesPage> {
     };
 
     for (final property in properties) {
-      final price = _parsePriceToToman(property.price);
+      final price = _parsePriceToToman(property.rawPrice);
 
       if (price == null) {
         groups['فایل‌های با قیمت نامشخص']!.add(property);
@@ -261,11 +247,11 @@ class _PropertiesPageState extends State<PropertiesPage> {
   }
 
   /// دسته‌بندی قیمت فایل‌های ۳ خوابه.
-  /// فایل‌های زیر ۲۰ میلیارد تومان نمایش داده نمی‌شوند.
   Widget _buildThreeBedroomGroups(List<PropertyItem> properties) {
     const billion = 1000000000;
 
     final groups = <String, List<PropertyItem>>{
+      'فایل‌های زیر ۲۰ میلیارد تومان': [],
       'فایل‌های ۲۰ تا ۳۰ میلیارد تومان': [],
       'فایل‌های ۳۰ تا ۴۰ میلیارد تومان': [],
       'فایل‌های بالای ۴۰ میلیارد تومان': [],
@@ -273,13 +259,12 @@ class _PropertiesPageState extends State<PropertiesPage> {
     };
 
     for (final property in properties) {
-      final price = _parsePriceToToman(property.price);
+      final price = _parsePriceToToman(property.rawPrice);
 
       if (price == null) {
         groups['فایل‌های با قیمت نامشخص']!.add(property);
       } else if (price < 20 * billion) {
-        // فایل‌های زیر ۲۰ میلیارد در فیلتر ۳ خوابه نمایش داده نمی‌شوند.
-        continue;
+        groups['فایل‌های زیر ۲۰ میلیارد تومان']!.add(property);
       } else if (price < 30 * billion) {
         groups['فایل‌های ۲۰ تا ۳۰ میلیارد تومان']!.add(property);
       } else if (price <= 40 * billion) {
