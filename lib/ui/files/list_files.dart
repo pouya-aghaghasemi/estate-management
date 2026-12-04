@@ -21,6 +21,12 @@ class PropertyItem {
   final bool isActive;
   final String rawPrice;
 
+  // اطلاعات نوع معامله
+  final String dealType;
+  final String deposit;
+  final String monthlyRent;
+  final bool isRentConvertible;
+
   const PropertyItem({
     required this.id,
     required this.title,
@@ -34,6 +40,10 @@ class PropertyItem {
     this.propertyType = 'آپارتمان',
     this.isActive = true,
     required this.rawPrice,
+    this.dealType = 'sale',
+    this.deposit = '',
+    this.monthlyRent = '',
+    this.isRentConvertible = false,
   });
 }
 
@@ -115,6 +125,29 @@ class _PropertiesPageState extends State<PropertiesPage> {
     final neighborhood = property.neighborhood.trim();
     final price = property.price.trim();
 
+    final isRent = property.dealType == 'rent';
+
+    String displayPrice;
+
+    if (isRent) {
+      final deposit = property.deposit.trim();
+      final monthlyRent = property.monthlyRent.trim();
+
+      final parts = <String>[];
+
+      if (deposit.isNotEmpty) {
+        parts.add('ودیعه: ${_formatPrice(deposit)}');
+      }
+
+      if (monthlyRent.isNotEmpty) {
+        parts.add('اجاره: ${_formatPrice(monthlyRent)}');
+      }
+
+      displayPrice = parts.isEmpty ? 'قیمت ثبت نشده' : parts.join(' | ');
+    } else {
+      displayPrice = _formatPrice(price);
+    }
+
     return PropertyItem(
       id: property.id,
       title: property.title,
@@ -122,12 +155,16 @@ class _PropertiesPageState extends State<PropertiesPage> {
       area: area.isEmpty ? 'متراژ نامشخص' : '$area متر',
       bedrooms: bedrooms,
       floor: floor.isEmpty ? 'طبقه نامشخص' : 'طبقه $floor',
-      price: _formatPrice(price),
+      price: displayPrice,
       rawPrice: price,
       code: property.id,
       propertyType: property.propertyType,
       imageUrl: property.imagePaths.isNotEmpty ? property.imagePaths.first : '',
       isActive: property.isActive,
+      dealType: property.dealType,
+      deposit: property.deposit,
+      monthlyRent: property.monthlyRent,
+      isRentConvertible: property.isRentConvertible,
     );
   }
 
@@ -201,13 +238,9 @@ class _PropertiesPageState extends State<PropertiesPage> {
           location.contains(query) ||
           code.contains(query);
 
-      final propertyType = property.propertyType.trim();
-
       final matchesFilter = switch (_selectedFilter) {
-        '۲ خوابه' => property.bedrooms == 2,
-        '۳ خوابه' => property.bedrooms == 3,
-        '۴ خوابه' => property.bedrooms == 4,
-        'ویلایی' => propertyType.contains('ویلایی'),
+        'فروش' => property.dealType == 'sale',
+        'رهن و اجاره' => property.dealType == 'rent',
         _ => true,
       };
 
@@ -443,9 +476,13 @@ class _PropertiesPageState extends State<PropertiesPage> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 child: Row(
                   children: [
-                    const Text(
-                      'فایل‌های فروش ثبت‌شده',
-                      style: TextStyle(
+                    Text(
+                      switch (_selectedFilter) {
+                        'فروش' => 'فایل‌های فروش',
+                        'رهن و اجاره' => 'فایل‌های رهن و اجاره',
+                        _ => 'تمام فایل‌های ثبت‌شده',
+                      },
+                      style: const TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -565,13 +602,7 @@ class _PropertiesPageState extends State<PropertiesPage> {
   }
 
   Widget _buildFilters() {
-    final filters = <String>[
-      'همه فایل‌ها',
-      '۲ خوابه',
-      '۳ خوابه',
-      '۴ خوابه',
-      'ویلایی',
-    ];
+    final filters = <String>['همه فایل‌ها', 'فروش', 'رهن و اجاره'];
 
     return SizedBox(
       height: 44,
@@ -583,6 +614,10 @@ class _PropertiesPageState extends State<PropertiesPage> {
         itemBuilder: (context, index) {
           final filter = filters[index];
           final isSelected = _selectedFilter == filter;
+
+          final color = filter == 'رهن و اجاره'
+              ? AppColors.customers
+              : AppColors.files;
 
           return ChoiceChip(
             label: Text(filter),
@@ -596,11 +631,11 @@ class _PropertiesPageState extends State<PropertiesPage> {
               fontSize: 12,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
             ),
-            selectedColor: AppColors.files,
+            selectedColor: color,
             backgroundColor: AppColors.appBar,
             side: BorderSide(
               color: isSelected
-                  ? AppColors.files
+                  ? color
                   : AppColors.white.withValues(alpha: 0.06),
             ),
             shape: RoundedRectangleBorder(
@@ -876,16 +911,21 @@ class _PropertyTile extends StatelessWidget {
   }
 
   Widget _buildTypeBadge() {
+    final isRent = property.dealType == 'rent';
+
+    final color = isRent ? AppColors.customers : AppColors.files;
+    final title = isRent ? 'رهن و اجاره' : 'فروش';
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.files.withValues(alpha: 0.14),
+        color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: const Text(
-        'فروش',
+      child: Text(
+        title,
         style: TextStyle(
-          color: AppColors.files,
+          color: color,
           fontSize: 10,
           fontWeight: FontWeight.w600,
         ),

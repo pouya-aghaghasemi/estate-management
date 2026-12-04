@@ -2,9 +2,10 @@ import 'package:estate_management/constants/constant.dart';
 import 'package:estate_management/service/property_storage.dart';
 import 'package:estate_management/ui/customers/add_customers_page.dart';
 import 'package:estate_management/ui/customers/list_customers.dart';
-import 'package:estate_management/ui/files/add_files_page.dart';
+import 'package:estate_management/ui/files/add_file_type_page.dart';
 import 'package:estate_management/ui/files/list_files.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'package:flutter/widgets.dart';
 
 class HomePage extends StatefulWidget {
@@ -354,13 +355,7 @@ class _HomePageState extends State<HomePage> {
           color: AppColors.addFile,
           compact: width < 400,
           onTap: () {
-            _openPage(
-              AddPropertyPage(
-                onSave: (customer) {
-                  Navigator.pop(context);
-                },
-              ),
-            );
+            _openPage(const AddFileTypePage());
           },
         ),
         HomeCard(
