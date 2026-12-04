@@ -4,7 +4,7 @@ import 'package:cryptography/cryptography.dart';
 
 class LicenseService {
   static const String _publicKeyBase64 =
-      'Ol/JW0pQtpnB3QIA/r6VVfx+C9PY1nTJPOZbbaTBFhU=';
+      'nMcT6evQaQh3MOoIzdu0uB0EiTWGwuuSfcDYwgTZk1E=';
 
   final Ed25519 _algorithm = Ed25519();
 
