@@ -269,6 +269,7 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
   @override
   Widget build(BuildContext context) {
     final p = _property;
+    final isRent = p.dealType == 'rent';
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -373,7 +374,19 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
                           _info('تعداد اتاق', p.bedrooms),
                           _info('سال ساخت', p.yearBuilt),
                           _info('طبقه', p.floor),
-                          _info('قیمت', '${p.price} تومان'),
+                          if (isRent) ...[
+                            if (p.deposit.trim().isNotEmpty)
+                              _info('ودیعه', '${p.deposit} تومان'),
+
+                            if (p.monthlyRent.trim().isNotEmpty)
+                              _info('اجاره ماهانه', '${p.monthlyRent} تومان'),
+
+                            _info(
+                              'قابل تبدیل',
+                              p.isRentConvertible ? 'با توافق طرفین' : 'خیر',
+                            ),
+                          ] else
+                            _info('قیمت فروش', '${p.price} تومان'),
                           _info('آسانسور', p.elevator ? 'دارد' : 'ندارد'),
                           _info('پارکینگ', p.parking ? 'دارد' : 'ندارد'),
                           _info('انباری', p.storage ? 'دارد' : 'ندارد'),
