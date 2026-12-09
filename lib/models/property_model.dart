@@ -29,6 +29,12 @@ class PropertyModel {
   final String monthlyRent;
   final bool isRentConvertible;
 
+  // بازه رهن و اجاره در حالت قابل تبدیل
+  final String minDeposit;
+  final String maxDeposit;
+  final String rentAtMinDeposit;
+  final String rentAtMaxDeposit;
+
   // امکانات
   final bool elevator;
   final bool parking;
@@ -69,6 +75,11 @@ class PropertyModel {
     this.deposit = '',
     this.monthlyRent = '',
     this.isRentConvertible = false,
+
+    this.minDeposit = '',
+    this.maxDeposit = '',
+    this.rentAtMinDeposit = '',
+    this.rentAtMaxDeposit = '',
 
     required this.elevator,
     required this.parking,
@@ -112,6 +123,11 @@ class PropertyModel {
       'monthlyRent': monthlyRent,
       'isRentConvertible': isRentConvertible,
 
+      'minDeposit': minDeposit,
+      'maxDeposit': maxDeposit,
+      'rentAtMinDeposit': rentAtMinDeposit,
+      'rentAtMaxDeposit': rentAtMaxDeposit,
+
       'elevator': elevator,
       'parking': parking,
       'storage': storage,
@@ -154,6 +170,11 @@ class PropertyModel {
       deposit: map['deposit']?.toString() ?? '',
       monthlyRent: map['monthlyRent']?.toString() ?? '',
       isRentConvertible: map['isRentConvertible'] as bool? ?? false,
+
+      minDeposit: map['minDeposit']?.toString() ?? '',
+      maxDeposit: map['maxDeposit']?.toString() ?? '',
+      rentAtMinDeposit: map['rentAtMinDeposit']?.toString() ?? '',
+      rentAtMaxDeposit: map['rentAtMaxDeposit']?.toString() ?? '',
 
       elevator: map['elevator'] as bool? ?? false,
       parking: map['parking'] as bool? ?? false,
@@ -202,6 +223,11 @@ class PropertyModel {
     String? monthlyRent,
     bool? isRentConvertible,
 
+    String? minDeposit,
+    String? maxDeposit,
+    String? rentAtMinDeposit,
+    String? rentAtMaxDeposit,
+
     bool? elevator,
     bool? parking,
     bool? storage,
@@ -240,6 +266,11 @@ class PropertyModel {
       deposit: deposit ?? this.deposit,
       monthlyRent: monthlyRent ?? this.monthlyRent,
       isRentConvertible: isRentConvertible ?? this.isRentConvertible,
+
+      minDeposit: minDeposit ?? this.minDeposit,
+      maxDeposit: maxDeposit ?? this.maxDeposit,
+      rentAtMinDeposit: rentAtMinDeposit ?? this.rentAtMinDeposit,
+      rentAtMaxDeposit: rentAtMaxDeposit ?? this.rentAtMaxDeposit,
 
       elevator: elevator ?? this.elevator,
       parking: parking ?? this.parking,
