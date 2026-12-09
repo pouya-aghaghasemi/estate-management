@@ -19,6 +19,8 @@ class AddRentPage extends StatefulWidget {
 class _AddRentPageState extends State<AddRentPage> {
   final _formKey = GlobalKey<FormState>();
 
+  final _totalFloorsController = TextEditingController();
+  final _unitsPerFloorController = TextEditingController();
   final _titleController = TextEditingController();
   final _neighborhoodController = TextEditingController();
   final _areaController = TextEditingController();
@@ -28,6 +30,31 @@ class _AddRentPageState extends State<AddRentPage> {
   final _depositController = TextEditingController();
   final _monthlyRentController = TextEditingController();
   final _descriptionController = TextEditingController();
+
+  // کنترلر مالک
+  final _ownerNameController = TextEditingController();
+  final _ownerPhoneController = TextEditingController();
+  final _ownerSecondPhoneController = TextEditingController();
+  final _ownerDescriptionController = TextEditingController();
+
+  static const int _maxImages = 7;
+
+  final _propertyFormKey = GlobalKey<FormState>();
+  final _ownerFormKey = GlobalKey<FormState>();
+
+  final List<String> _constructionStatuses = ['آماده', 'در حال ساخت', 'نوساز'];
+
+  final List<String> _bedroomOptions = ['1', '2', '3', '4+'];
+
+  String _constructionStatus = '';
+  String _bedrooms = '';
+
+  bool _isRenovated = false;
+  bool _balcony = false;
+  bool _furnished = false;
+  bool _cooling = false;
+
+  int _currentStep = 0;
 
   final ImagePicker _imagePicker = ImagePicker();
 
@@ -55,7 +82,6 @@ class _AddRentPageState extends State<AddRentPage> {
     _titleController.text = property.title;
     _neighborhoodController.text = property.neighborhood;
     _areaController.text = property.area;
-    _bedroomsController.text = property.bedrooms;
     _yearController.text = property.yearBuilt;
     _floorController.text = property.floor;
     _depositController.text = property.deposit;
