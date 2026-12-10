@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:estate_management/constants/constant.dart';
 import 'package:estate_management/models/property_model.dart';
 import 'package:estate_management/service/property_storage.dart';
-import 'package:estate_management/ui/files/add_sale_page.dart.dart';
+import 'package:estate_management/ui/files/add_file_type_page.dart';
 import 'package:estate_management/ui/files/property_details_page.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -130,20 +130,49 @@ class _PropertiesPageState extends State<PropertiesPage> {
     String displayPrice;
 
     if (isRent) {
-      final deposit = property.deposit.trim();
-      final monthlyRent = property.monthlyRent.trim();
+      final minDeposit = property.minDeposit.trim();
+      final maxDeposit = property.maxDeposit.trim();
+      final rentAtMin = property.rentAtMinDeposit.trim();
+      final rentAtMax = property.rentAtMaxDeposit.trim();
 
-      final parts = <String>[];
+      if (property.isRentConvertible &&
+          (minDeposit.isNotEmpty ||
+              maxDeposit.isNotEmpty ||
+              rentAtMin.isNotEmpty ||
+              rentAtMax.isNotEmpty)) {
+        final depositRange = [
+          if (minDeposit.isNotEmpty) _formatPrice(minDeposit),
+          if (maxDeposit.isNotEmpty) _formatPrice(maxDeposit),
+        ].join(' تا ');
 
-      if (deposit.isNotEmpty) {
-        parts.add('ودیعه: ${_formatPrice(deposit)}');
+        final rentRange = [
+          if (rentAtMin.isNotEmpty) _formatPrice(rentAtMin),
+          if (rentAtMax.isNotEmpty) _formatPrice(rentAtMax),
+        ].join(' تا ');
+
+        final parts = <String>[
+          if (depositRange.isNotEmpty) 'رهن: $depositRange',
+          if (rentRange.isNotEmpty) 'اجاره: $rentRange',
+        ];
+
+        displayPrice = parts.join('\n');
+      } else {
+        // سازگاری با فایل‌های قدیمی و اجاره معمولی
+        final deposit = property.deposit.trim();
+        final monthlyRent = property.monthlyRent.trim();
+
+        final parts = <String>[];
+
+        if (deposit.isNotEmpty) {
+          parts.add('ودیعه: ${_formatPrice(deposit)}');
+        }
+
+        if (monthlyRent.isNotEmpty) {
+          parts.add('اجاره: ${_formatPrice(monthlyRent)}');
+        }
+
+        displayPrice = parts.isEmpty ? 'قیمت ثبت نشده' : parts.join(' | ');
       }
-
-      if (monthlyRent.isNotEmpty) {
-        parts.add('اجاره: ${_formatPrice(monthlyRent)}');
-      }
-
-      displayPrice = parts.isEmpty ? 'قیمت ثبت نشده' : parts.join(' | ');
     } else {
       displayPrice = _formatPrice(price);
     }
@@ -382,7 +411,7 @@ class _PropertiesPageState extends State<PropertiesPage> {
 
     await Navigator.of(
       context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const AddPropertyPage()));
+    ).push(MaterialPageRoute<void>(builder: (_) => const AddFileTypePage()));
 
     if (!mounted) return;
     await _loadProperties();
@@ -617,7 +646,7 @@ class _PropertiesPageState extends State<PropertiesPage> {
 
           final color = filter == 'رهن و اجاره'
               ? AppColors.customers
-              : AppColors.files;
+              : AppColors.iconMuted;
 
           return ChoiceChip(
             label: Text(filter),

@@ -88,22 +88,27 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
 
   // بخش قیمت در مرحله بازبینی
   Widget _buildSalePriceReview() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _reviewRow(
-          'قیمت فروش',
-          _priceController.text.trim().isEmpty
-              ? '-'
-              : '${_formatPrice(_priceController.text)} تومان',
-        ),
-        _reviewRow(
-          'قیمت هر متر مربع',
-          _pricePerMeterController.text.trim().isEmpty
-              ? '-'
-              : '${_formatPrice(_pricePerMeterController.text)} تومان',
-        ),
-      ],
+    return AnimatedBuilder(
+      animation: Listenable.merge([_priceController, _pricePerMeterController]),
+      builder: (context, child) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _reviewRow(
+              'قیمت فروش',
+              _priceController.text.trim().isEmpty
+                  ? '-'
+                  : '${_formatPrice(_priceController.text)} تومان',
+            ),
+            _reviewRow(
+              'قیمت هر متر مربع',
+              _pricePerMeterController.text.trim().isEmpty
+                  ? '-'
+                  : '${_formatPrice(_pricePerMeterController.text)} تومان',
+            ),
+          ],
+        );
+      },
     );
   }
 

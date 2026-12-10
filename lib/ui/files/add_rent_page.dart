@@ -70,7 +70,18 @@ class _AddRentPageState extends State<AddRentPage> {
   }
 
   String _priceForStorage(String value) {
-    return value.replaceAll(',', '').trim();
+    return value
+        .replaceAll(',', '')
+        .replaceAll('٬', '')
+        .replaceAllMapped(
+          RegExp(r'[۰-۹]'),
+          (match) => String.fromCharCode(match.group(0)!.codeUnitAt(0) - 1728),
+        )
+        .replaceAllMapped(
+          RegExp(r'[٠-٩]'),
+          (match) => String.fromCharCode(match.group(0)!.codeUnitAt(0) - 1584),
+        )
+        .trim();
   }
 
   String _formatPrice(String value) {
@@ -286,37 +297,49 @@ class _AddRentPageState extends State<AddRentPage> {
 
   // نمایش قیمت‌ها در مرحله بازبینی
   Widget _buildRentPriceReviewSection() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.appBar,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: const Color(0xFF263449)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_isRentConvertible) ...[
-            _reviewRow('کف رهن', _priceText(_minDepositController.text)),
-            _reviewRow('سقف رهن', _priceText(_maxDepositController.text)),
-            _reviewRow(
-              'اجاره در کف رهن',
-              _priceText(_rentAtMinDepositController.text),
-            ),
-            _reviewRow(
-              'اجاره در سقف رهن',
-              _priceText(_rentAtMaxDepositController.text),
-            ),
-          ] else ...[
-            _reviewRow('مبلغ ودیعه', _priceText(_depositController.text)),
-            _reviewRow('اجاره ماهانه', _priceText(_monthlyRentController.text)),
-          ],
-
-          const Divider(color: Color(0xFF263449), height: 20),
-
-          _reviewRow('قابل تبدیل', _isRentConvertible ? 'بله' : 'خیر'),
-        ],
-      ),
+    return AnimatedBuilder(
+      animation: Listenable.merge([
+        _depositController,
+        _monthlyRentController,
+        _minDepositController,
+        _maxDepositController,
+        _rentAtMinDepositController,
+        _rentAtMaxDepositController,
+      ]),
+      builder: (context, child) {
+        return Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.appBar,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFF263449)),
+          ),
+          child: Column(
+            children: [
+              if (_isRentConvertible) ...[
+                _reviewRow('کف رهن', _priceText(_minDepositController.text)),
+                _reviewRow('سقف رهن', _priceText(_maxDepositController.text)),
+                _reviewRow(
+                  'اجاره در کف رهن',
+                  _priceText(_rentAtMinDepositController.text),
+                ),
+                _reviewRow(
+                  'اجاره در سقف رهن',
+                  _priceText(_rentAtMaxDepositController.text),
+                ),
+              ] else ...[
+                _reviewRow('مبلغ ودیعه', _priceText(_depositController.text)),
+                _reviewRow(
+                  'اجاره ماهانه',
+                  _priceText(_monthlyRentController.text),
+                ),
+              ],
+              const Divider(),
+              _reviewRow('قابل تبدیل', _isRentConvertible ? 'بله' : 'خیر'),
+            ],
+          ),
+        );
+      },
     );
   }
 
